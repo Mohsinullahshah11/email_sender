@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Send Email</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background-color: #e9eff5;
+            /* Soft, light blue-grey background */
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .email-container {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 700px;
+            box-sizing: border-box;
+            text-align: left;
+        }
+
+        h1 {
+            text-align: center;
+            color: #0056b3;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+            font-size: 1.05em;
+        }
+
+        input[type="text"] {
+            width: calc(100% - 24px);
+            padding: 12px;
+            border: 1px solid #dcdcdc;
+            border-radius: 8px;
+            font-size: 1.0em;
+            color: #333;
+            box-sizing: border-box;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 8px rgba(0, 123, 255, 0.2);
+            outline: none;
+        }
+
+        textarea {
+            width: calc(100% - 24px);
+            height: 250px;
+            padding: 12px;
+            border: 1px solid #dcdcdc;
+            border-radius: 8px;
+            font-size: 1.0em;
+            color: #333;
+            resize: vertical;
+            box-sizing: border-box;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        textarea:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 8px rgba(0, 123, 255, 0.2);
+            outline: none;
+        }
+
+        button {
+            display: block;
+            margin: 30px auto 0 auto;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            letter-spacing: 0.8px;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(0, 163, 69, 0.2);
+            /* Subtle shadow for button */
+        }
+
+        button:hover {
+            background-color: #218838;
+            /* Darker green on hover */
+            transform: translateY(-3px);
+            /* More pronounced lift */
+            box-shadow: 0 6px 15px rgba(0, 163, 69, 0.3);
+        }
+
+        button:active {
+            background-color: #1e7e34;
+            transform: translateY(0);
+            box-shadow: 0 2px 5px rgba(0, 163, 69, 0.2);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="email-container">
+        <h1>Compose New Email</h1>
+
+        <div class="form-group">
+            <label for="emailSubject">Subject:</label>
+            <input type="text" id="emailSubject" placeholder="Enter email subject">
+        </div>
+
+        <div class="form-group">
+            <label for="emailBody">Body:</label>
+            <textarea id="emailBody" placeholder="Write your email message here..."></textarea>
+        </div>
+
+        <button id="sendEmailBtn">Send Email</button>
+    </div>
+
+    <script>
+
+        document.getElementById('sendEmailBtn').addEventListener('click', function () {
+            const subject = document.getElementById('emailSubject').value.trim();
+            const body = document.getElementById('emailBody').value.trim();
+
+            if (subject === '') {
+                alert('Please enter a subject for your email.');
+                return;
+            }
+
+            if (body === '') {
+                alert('Please write your email message.');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('subject', subject);
+            formData.append('body', body);
+
+            console.log('api called')
+
+            fetch('http://127.0.0.1:5000/api/send-emails', {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok.');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('--- Email Sent ---');
+                    console.log('Response:', data);
+                    alert('Email successfully sent!');
+                    // Clear the form
+                    document.getElementById('emailSubject').value = '';
+                    document.getElementById('emailBody').value = '';
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('There was an error sending the email.');
+                });
+        });
+
+    </script>
+
+</body>
+
+</html>

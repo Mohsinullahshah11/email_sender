@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Email Sender — Clean UI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f1724; /* dark */
+      --card:#0b1220;
+      --muted:#9aa6bf;
+      --accent:#6ee7b7;
+      --danger:#ff7b7b;
+      --glass: rgba(255,255,255,0.03);
+      --text:#e6eef8;
+    }
+    :root.light{
+      --bg:#f7f9fc;
+      --card:#ffffff;
+      --muted:#667085;
+      --accent:#2563eb;
+      --danger:#dc2626;
+      --glass: rgba(0,0,0,0.02);
+      --text:#1e293b;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial}
+    .wrap{max-width:980px;margin:40px auto;padding:28px;border-radius:14px;background:linear-gradient(180deg, var(--glass), transparent);box-shadow:0 8px 30px rgba(2,6,23,0.15);border:1px solid rgba(0,0,0,0.05)}
+
+    header{display:flex;align-items:center;gap:16px;margin-bottom:18px;justify-content:space-between}
+    .logo-title{display:flex;align-items:center;gap:16px}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#60a5fa);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+    h1{margin:0;font-size:20px}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+
+    .theme-toggle{background:transparent;border:1px solid var(--glass);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:13px;color:var(--muted)}
+
+    .grid{display:grid;grid-template-columns:1fr 380px;gap:20px}
+    @media (max-width:900px){.grid{grid-template-columns:1fr} .right{order:2}}
+
+    .card{background:var(--card);padding:18px;border-radius:12px;border:1px solid rgba(0,0,0,0.05)}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
+    .field{display:flex;gap:8px;align-items:center}
+    input[type=text], input[type=email], textarea, select{width:100%;padding:12px 14px;border-radius:10px;border:1px solid rgba(0,0,0,0.05);background:var(--glass);color:inherit;font-size:14px}
+    textarea{min-height:160px;resize:vertical}
+    .row{display:flex;gap:12px}
+    .row .half{flex:1}
+    .controls{display:flex;gap:10px;align-items:center;margin-top:12px}
+    button.primary{background:linear-gradient(90deg,var(--accent),#60a5fa);color:#fff;border:none;padding:10px 16px;border-radius:10px;font-weight:600;cursor:pointer}
+    button.ghost{background:transparent;border:1px solid rgba(0,0,0,0.05);padding:10px 12px;border-radius:10px;color:var(--muted);cursor:pointer}
+
+    .meta{font-size:12px;color:var(--muted);margin-top:8px}
+
+    .template-list{display:flex;flex-direction:column;gap:8px}
+    .template-item{padding:10px;border-radius:10px;background:var(--glass);border:1px solid rgba(0,0,0,0.05);cursor:pointer}
+
+    .preview{background:var(--glass);padding:14px;border-radius:10px;border:1px solid rgba(0,0,0,0.05);min-height:160px}
+    .small-muted{font-size:12px;color:var(--muted)}
+
+    footer{margin-top:16px;display:flex;justify-content:space-between;align-items:center}
+
+    .invalid{outline:2px solid rgba(255,123,123,0.12);box-shadow:0 0 0 4px rgba(255,123,123,0.03)}
+    .flex-between{display:flex;justify-content:space-between;align-items:center}
+    .char-count{font-size:12px;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="wrap" role="main">
+    <header>
+      <div class="logo-title">
+        <div class="logo">ES</div>
+        <div>
+          <h1>Email Sender</h1>
+          <p class="lead">Beautiful, responsive form for composing and sending email via your backend.</p>
+        </div>
+      </div>
+      <button id="themeToggle" class="theme-toggle">🌙 / ☀️</button>
+    </header>
+
+    <div class="grid">
+      <!-- form and sidebar stay unchanged -->
+      <!-- left: form -->
+      <section class="card left">
+        <form id="emailForm" autocomplete="on" novalidate>
+          <div class="row">
+            <div class="half">
+              <label for="fromEmail">From email</label>
+              <div class="field">
+                <input id="fromEmail" name="fromEmail" type="email" placeholder="info@example.com" required />
+              </div>
+              <div class="meta">This will be used as the envelope sender. Use an address you control.</div>
+            </div>
+            <div class="half">
+              <label for="toEmail">Receiver email</label>
+              <input id="toEmail" name="toEmail" type="email" placeholder="recipient@example.com" required />
+            </div>
+          </div>
+
+          <div style="margin-top:14px">
+            <label for="subject">Subject</label>
+            <input id="subject" name="subject" type="text" maxlength="120" placeholder="Write a clear subject" />
+            <div class="flex-between" style="margin-top:6px"><div class="small-muted">Write something concise</div><div id="subjectCount" class="char-count">0/120</div></div>
+          </div>
+
+          <div style="margin-top:14px">
+            <label for="body">Body</label>
+            <textarea id="body" name="body" placeholder="Write your message here..." required></textarea>
+            <div class="flex-between" style="margin-top:6px"><div class="small-muted">Supports simple links and line breaks.</div><div id="bodyCount" class="char-count">0 chars</div></div>
+          </div>
+
+          <div class="controls">
+            <button type="button" class="ghost" id="previewBtn">Preview</button>
+            <button type="submit" class="primary" id="sendBtn">Send Email</button>
+            <div style="margin-left:auto" class="small-muted">Server-side sending required (SMTP/API)</div>
+          </div>
+
+          <div id="formMsg" class="meta" style="margin-top:12px"></div>
+        </form>
+      </section>
+
+      <!-- right: templates & preview -->
+      <aside class="right">
+        <div class="card">
+          <div class="flex-between"><strong>Templates</strong><span class="small-muted">Click to load</span></div>
+          <div class="template-list" style="margin-top:10px">
+            <div class="template-item" data-subject="Welcome to our service" data-body="Hi {{name}},\n\nThanks for joining — we're excited to have you.\n\nBest,\nTeam">Welcome / Onboarding</div>
+            <div class="template-item" data-subject="Password reset request" data-body="Hi {{name}},\n\nClick the link below to reset your password:\n{{reset_link}}\n\nIf you didn't request this, ignore.">Password Reset</div>
+            <div class="template-item" data-subject="Monthly update" data-body="Hello,\n\nHere are the highlights for this month:\n- Item 1\n- Item 2\n\nCheers">Monthly Update</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <div class="flex-between"><strong>Live preview</strong><span class="small-muted">Client-side only</span></div>
+          <div id="previewArea" class="preview" style="margin-top:10px">
+            <div class="small-muted">No preview yet — click Preview or type in the body.</div>
+          </div>
+          <footer>
+            <div class="small-muted">Rendered as plain text (simple styling).</div>
+            <div style="font-size:12px;color:var(--muted)">Tip: Use templates to start faster</div>
+          </footer>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const fromInput = document.getElementById('fromEmail');
+    const toInput = document.getElementById('toEmail');
+    const subjectInput = document.getElementById('subject');
+    const bodyInput = document.getElementById('body');
+    const subjectCount = document.getElementById('subjectCount');
+    const bodyCount = document.getElementById('bodyCount');
+    const previewArea = document.getElementById('previewArea');
+    const form = document.getElementById('emailForm');
+    const formMsg = document.getElementById('formMsg');
+
+    subjectInput.addEventListener('input', ()=>{
+      subjectCount.textContent = subjectInput.value.length + '/120';
+    });
+    bodyInput.addEventListener('input', ()=>{
+      bodyCount.textContent = bodyInput.value.length + ' chars';
+      updatePreview();
+    });
+
+    document.querySelectorAll('.template-item').forEach(el=>{
+      el.addEventListener('click', ()=>{
+        subjectInput.value = el.dataset.subject || '';
+        bodyInput.value = el.dataset.body ? el.dataset.body.replace(/\\n/g,'\n') : '';
+        subjectInput.dispatchEvent(new Event('input'));
+        bodyInput.dispatchEvent(new Event('input'));
+      })
+    });
+
+    document.getElementById('previewBtn').addEventListener('click', updatePreview);
+
+    function sanitizeText(t){return t.replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+    function updatePreview(){
+      const from = sanitizeText(fromInput.value || '(no from)');
+      const to = sanitizeText(toInput.value || '(no recipient)');
+      const subject = sanitizeText(subjectInput.value || '(no subject)');
+      const body = sanitizeText(bodyInput.value || '(no body)').replace(/\n/g,'<br>');
+      previewArea.innerHTML = `<div style="font-size:13px;color:var(--muted);margin-bottom:8px">From: <strong>${from}</strong> — To: <strong>${to}</strong></div><div style="background:var(--glass);padding:12px;border-radius:8px"><div style="font-weight:600;margin-bottom:6px">${subject}</div><div style="line-height:1.45;">${body}</div></div>`;
+    }
+
+    function isValidEmail(v){return v && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);}
+
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      formMsg.textContent = '';
+      [fromInput,toInput].forEach(i=>i.classList.remove('invalid'));
+
+      const fromVal = fromInput.value.trim();
+      const toVal = toInput.value.trim();
+      const bodyVal = bodyInput.value.trim();
+
+      if(!isValidEmail(fromVal)){formMsg.textContent = 'Please enter a valid From email.'; fromInput.classList.add('invalid'); return;}
+      if(!isValidEmail(toVal)){formMsg.textContent = 'Please enter a valid recipient email.'; toInput.classList.add('invalid'); return;}
+      if(bodyVal.length === 0){formMsg.textContent = 'Message body cannot be empty.'; bodyInput.classList.add('invalid'); return;}
+
+      const payload = {from: fromVal,to: toVal,subject: subjectInput.value.trim(),body: bodyVal};
+      formMsg.textContent = 'Sending...';
+      fetch('/api/send-email',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).then(r=>{
+        if(r.ok){ formMsg.textContent = 'Email queued / sent successfully ✅'; form.reset(); updatePreview(); }
+        else r.text().then(t=>{ formMsg.textContent = 'Server error: '+t; });
+      }).catch(err=>{ formMsg.textContent = 'Network / server error'; console.error(err); });
+    });
+
+    updatePreview();
+
+    // THEME TOGGLE
+    const themeToggle = document.getElementById('themeToggle');
+    const root = document.documentElement;
+
+    function setTheme(mode){
+      if(mode === 'light'){ root.classList.add('light'); localStorage.setItem('theme','light'); }
+      else{ root.classList.remove('light'); localStorage.setItem('theme','dark'); }
+    }
+
+    function initTheme(){
+      const saved = localStorage.getItem('theme');
+      if(saved){ setTheme(saved); return; }
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      setTheme(prefersDark? 'dark':'light');
+    }
+
+    themeToggle.addEventListener('click',()=>{
+      if(root.classList.contains('light')) setTheme('dark');
+      else setTheme('light');
+    });
+
+    initTheme();
+  </script>
+</body>
+</html>
